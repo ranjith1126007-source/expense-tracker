@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <p class="eyebrow">PERSONAL FINANCE</p>
+        <h1>Expense Tracker</h1>
+        <p class="subtitle">Track your income, expenses, and balance.</p>
+      </div>
+      <span class="today">{{ today }}</span>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="notice {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="summary">
+      <article><span>Total Income</span><strong class="income">₹{{ "%.2f"|format(summary.income) }}</strong></article>
+      <article><span>Total Expenses</span><strong class="expense">₹{{ "%.2f"|format(summary.expense) }}</strong></article>
+      <article><span>Current Balance</span><strong>₹{{ "%.2f"|format(summary.balance) }}</strong></article>
+    </section>
+
+    <section class="panel">
+      <h2>Add Transaction</h2>
+      <form method="post" class="form-grid">
+        <label>Title<input name="title" required maxlength="100" placeholder="e.g. College lunch"></label>
+        <label>Type
+          <select name="kind" required>
+            <option value="Expense">Expense</option>
+            <option value="Income">Income</option>
+          </select>
+        </label>
+        <label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="150"></label>
+        <label>Category<input name="category" maxlength="50" placeholder="Food"></label>
+        <label>Date<input name="tx_date" type="date" value="{{ today }}" required></label>
+        <button type="submit">Add Transaction</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Transaction History</h2>
+      {% if transactions %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead>
+          <tbody>
+          {% for tx in transactions %}
+            <tr>
+              <td>{{ tx.tx_date }}</td><td>{{ tx.title }}</td><td>{{ tx.category }}</td>
+              <td><span class="tag {{ tx.kind|lower }}">{{ tx.kind }}</span></td>
+              <td class="{{ 'income' if tx.kind == 'Income' else 'expense' }}">₹{{ "%.2f"|format(tx.amount) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('delete', transaction_id=tx.id) }}" onsubmit="return confirm('Delete this transaction?');">
+                  <button class="delete" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="empty">No transactions yet. Add your first transaction above.</p>
+      {% endif %}
+    </section>
+    <footer>Built with Python, Flask, and SQLite · Capstone Project</footer>
+  </main>
+</body>
+</html>
